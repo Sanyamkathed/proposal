@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#f8f7f4"/>
+<title>AI Proposal — Tirla Solar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET & ROOT ─────────────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:'Outfit',sans-serif;
+  background:#f8f7f4;color:#111827;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+img{display:block;max-width:100%}
+button,a{-webkit-tap-highlight-color:transparent}
+
+/* ─── VARIABLES ────────────────────────────────────────────── */
+:root{
+  --white:#ffffff;
+  --bg:#f8f7f4;
+  --cream:#f1ede4;
+  --ink:#111827;
+  --ink2:#1f2937;
+  --slate:#4b5563;
+  --slate2:#6b7280;
+  --gold:#b8952e;
+  --gold2:#d4a93a;
+  --gold3:#e8d080;
+  --goldpale:#faf4e4;
+  --border:#e0d6c8;
+  --sh1:0 2px 12px rgba(17,24,39,.07);
+  --sh2:0 8px 36px rgba(17,24,39,.12);
+  --sh3:0 24px 72px rgba(17,24,39,.16);
+  --fd:'Cormorant Garamond',serif;
+  --fb:'Outfit',sans-serif;
+  --ease:cubic-bezier(.25,.46,.45,.94);
+  /* safe area */
+  --sat:env(safe-area-inset-top,0px);
+  --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+}
+
+/* ─── SCROLLBAR ─────────────────────────────────────────────── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ─── PROGRESS BAR ──────────────────────────────────────────── */
+#prog{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold3));
+  width:0%;z-index:9999;pointer-events:none;
+  transition:width .1s linear;
+}
+
+/* ─── CURSOR (desktop only) ─────────────────────────────────── */
+@media(pointer:fine){
+  body{cursor:none}
+  .csr,.csr-ring{
+    position:fixed;border-radius:50%;pointer-events:none;z-index:9998;
+    transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;
+    will-change:transform;
+  }
+  .csr{width:10px;height:10px;background:var(--gold2);top:0;left:0}
+  .csr-ring{
+    width:38px;height:38px;border:1.5px solid var(--gold2);
+    top:0;left:0;opacity:.5;
+  }
+  body.ch .csr{width:18px;height:18px}
+  body.ch .csr-ring{width:56px;height:56px;opacity:1}
+}
+
+/* ─── NAV ───────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:calc(64px + var(--sat));
+  padding:var(--sat) 48px 0;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding-bottom:0;
+  background:rgba(248,247,244,.94);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s,box-shadow .4s;
+}
+nav.scrolled{border-color:var(--border);box-shadow:var(--sh1)}
+.nav-inner{
+  width:100%;display:flex;align-items:center;
+  justify-content:space-between;height:64px;
+}
+.nav-id{text-decoration:none;display:flex;flex-direction:column;gap:1px}
+.nav-id b{
+  font-family:var(--fd);font-size:1.05rem;font-weight:700;
+  color:var(--ink);letter-spacing:.05em;line-height:1
+}
+.nav-id small{
+  font-size:.58rem;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold)
+}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{
+  font-size:.68rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--slate2);text-decoration:none;
+  position:relative;transition:color .3s;padding:4px 0;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;left:0;
+  width:0;height:1.5px;background:var(--gold);transition:width .3s var(--ease)
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{width:100%}
+/* hamburger */
+.nav-burger{
+  display:none;flex-direction:column;gap:5px;
+  background:none;border:none;cursor:pointer;padding:8px;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-burger span{
+  display:block;width:22px;height:1.5px;
+  background:var(--ink);transition:transform .3s,opacity .3s
+}
+nav.open .nav-burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+nav.open .nav-burger span:nth-child(2){opacity:0}
+nav.open .nav-burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+/* mobile menu */
+.mobile-menu{
+  display:none;position:fixed;
+  top:calc(64px + var(--sat));left:0;right:0;
+  background:rgba(248,247,244,.98);
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:24px 24px calc(24px + var(--sab));
+  transform:translateY(-8px);opacity:0;
+  transition:transform .35s var(--ease),opacity .35s;
+  z-index:999;pointer-events:none;
+}
+.mobile-menu.open{transform:translateY(0);opacity:1;pointer-events:auto}
+.mobile-menu a{
+  display:block;padding:16px 0;
+  font-size:.85rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--slate);text-decoration:none;
+  border-bottom:1px solid var(--border);transition:color .2s;
+}
+.mobile-menu a:last-child{border-bottom:none}
+.mobile-menu a:active{color:var(--gold)}
+
+/* ─── REVEAL ────────────────────────────────────────────────── */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ─── HERO ──────────────────────────────────────────────────── */
+#hero{
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  min-height:100svh;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  padding:0 48px calc(80px + var(--sab));
+  padding-left:max(48px,var(--sal));
+  padding-right:max(48px,var(--sar));
+  position:relative;overflow:hidden;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:64px 64px;opacity:.4;pointer-events:none;
+}
+.hero-glow{
+  position:absolute;top:0;right:-10%;
+  width:min(700px,80vw);height:min(700px,80vw);
+  background:radial-gradient(circle,rgba(184,149,46,.1) 0%,transparent 65%);
+  pointer-events:none;animation:gDrift 9s ease-in-out infinite alternate;
+}
+@keyframes gDrift{0%{transform:translate(0,0)}100%{transform:translate(-30px,25px)}}
+.hero-vline{
+  position:absolute;top:0;left:min(180px,25vw);
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,var(--border) 20%,var(--border) 80%,transparent);
+  opacity:.5;pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);border:1.5px solid rgba(184,149,46,.3);
+  padding:8px 18px;margin-bottom:28px;width:fit-content;
+  background:rgba(184,149,46,.05);
+  animation:hbIn .9s var(--ease) .15s both;
+}
+.hero-badge::before{
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--gold);flex-shrink:0;
+  animation:bPulse 2.5s ease-in-out infinite;
+}
+@keyframes bPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.8)}}
+@keyframes hbIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero-title{
+  font-family:var(--fd);
+  font-size:clamp(3.2rem,9vw,7.8rem);
+  font-weight:500;line-height:1.0;color:var(--ink);
+  max-width:900px;margin-bottom:36px;letter-spacing:-.01em;
+}
+.hero-title em{font-style:italic;color:var(--gold);font-weight:400}
+.hero-foot{
+  display:flex;align-items:flex-end;
+  justify-content:space-between;gap:40px;
+}
+.hero-sub{
+  font-size:.95rem;font-weight:400;color:var(--slate);
+  line-height:1.85;max-width:440px;
+}
+.hero-meta{text-align:right;flex-shrink:0}
+.hero-meta small{
+  display:block;font-size:.62rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--slate2);margin-bottom:2px;margin-top:10px;
+}
+.hero-meta strong{
+  display:block;font-family:var(--fd);
+  font-size:1.05rem;font-weight:700;color:var(--ink);letter-spacing:.04em
+}
+.scroll-cue{
+  position:absolute;bottom:max(32px,var(--sab));left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.4;
+}
+.scroll-cue span{font-size:.56rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--slate)}
+.scroll-ln{
+  width:1px;height:48px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scPulse 2s ease-in-out infinite;
+}
+@keyframes scPulse{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(.5);opacity:1}}
+
+/* ─── STATS STRIP ───────────────────────────────────────────── */
+#stats{background:var(--ink);overflow:hidden}
+.stats-wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{
+  padding:56px 40px;
+  border-right:1px solid rgba(255,255,255,.07);
+  transition:background .4s;position:relative;overflow:hidden;
+}
+.stat:last-child{border-right:none}
+.stat::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:0;
+  background:linear-gradient(to top,rgba(184,149,46,.1),transparent);
+  transition:height .5s var(--ease);
+}
+@media(hover:hover){.stat:hover::before{height:100%}}
+.stat-n{
+  font-family:var(--fd);font-size:3.2rem;
+  font-weight:500;color:var(--gold2);line-height:1;margin-bottom:10px;
+}
+.stat-l{
+  font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;color:rgba(255,255,255,.38);
+  text-transform:uppercase;line-height:1.7;
+}
+
+/* ─── SECTION COMMONS ───────────────────────────────────────── */
+section{padding:100px 48px;position:relative}
+.s-label{
+  font-size:.62rem;font-weight:700;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;
+}
+.s-label::before{content:'';width:32px;height:1.5px;background:var(--gold);flex-shrink:0}
+.s-title{
+  font-family:var(--fd);
+  font-size:clamp(2.2rem,5vw,3.8rem);
+  font-weight:500;line-height:1.1;color:var(--ink);
+}
+.s-title em{font-style:italic;color:var(--gold);font-weight:400}
+.divider{height:1px;background:linear-gradient(90deg,var(--border) 50%,transparent)}
+
+/* ─── EXPERIENCE ────────────────────────────────────────────── */
+#exp{background:var(--white)}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;margin-top:52px}
+.exp-copy p{font-size:.93rem;color:var(--slate);line-height:1.9;margin-bottom:16px}
+.exp-quote{
+  margin-top:32px;padding:28px 32px;
+  background:var(--goldpale);border-left:4px solid var(--gold);
+}
+.exp-quote p{
+  font-family:var(--fd);font-size:1.2rem;font-style:italic;
+  font-weight:500;color:var(--ink);line-height:1.7;margin:0
+}
+.tags{margin-top:32px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{
+  font-size:.62rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink2);
+  border:1.5px solid var(--border);padding:7px 14px;
+  transition:all .3s;cursor:default;
+}
+@media(hover:hover){.tag:hover{border-color:var(--gold);color:var(--gold);background:var(--goldpale)}}
+.ach-card{
+  background:var(--bg);border:1px solid var(--border);
+  padding:44px;position:relative;overflow:hidden;
+  transition:transform .4s var(--ease),box-shadow .4s;
+}
+.ach-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--gold3));
+  transform:scaleX(0);transition:transform .4s var(--ease);transform-origin:left
+}
+@media(hover:hover){
+  .ach-card:hover::before{transform:scaleX(1)}
+  .ach-card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+}
+.ach-big{
+  font-family:var(--fd);font-size:5rem;font-weight:500;
+  color:var(--gold);line-height:1;margin-bottom:6px
+}
+.ach-card h3{
+  font-family:var(--fd);font-size:1.5rem;font-weight:700;
+  color:var(--ink);margin-bottom:14px
+}
+.ach-card p{font-size:.87rem;color:var(--slate);line-height:1.85}
+
+/* ─── SOLUTIONS ─────────────────────────────────────────────── */
+#sol{background:var(--bg)}
+.sol-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;margin-top:52px}
+.sol-card{
+  background:var(--white);padding:48px 44px;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:background .35s,transform .35s var(--ease),box-shadow .35s;
+  border:1px solid transparent;
+  /* touch scroll fix */
+  -webkit-user-select:none;user-select:none;
+}
+.sol-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold3));
+  transform:scaleX(0);transition:transform .4s var(--ease);transform-origin:left
+}
+@media(hover:hover){
+  .sol-card:hover{background:var(--goldpale);border-color:var(--border);transform:translateY(-2px);box-shadow:var(--sh2)}
+  .sol-card:hover::after{transform:scaleX(1)}
+  .sol-card:hover .sol-num{color:rgba(224,198,122,.5)}
+  .sol-card:hover .sol-arrow{width:28px}
+}
+.sol-card:active{background:var(--goldpale)}
+.sol-num{
+  font-family:var(--fd);font-size:4.5rem;font-weight:400;
+  color:var(--border);line-height:1;margin-bottom:6px;
+  transition:color .35s;
+}
+.sol-card h3{
+  font-family:var(--fd);font-size:1.6rem;font-weight:700;
+  color:var(--ink);margin-bottom:12px;line-height:1.2;
+}
+.sol-card p{font-size:.87rem;color:var(--slate);line-height:1.85;margin-bottom:20px}
+.sol-body{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .45s var(--ease);
+}
+.sol-body-inner{overflow:hidden}
+.sol-body-inner p{
+  font-size:.85rem;color:var(--slate);line-height:1.9;
+  padding-top:18px;border-top:1px solid var(--border);margin-top:0;
+}
+.sol-card.open .sol-body{grid-template-rows:1fr}
+.sol-toggle{
+  display:flex;align-items:center;gap:8px;
+  font-size:.65rem;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);
+  transition:gap .35s;margin-top:4px;
+}
+@media(hover:hover){.sol-card:hover .sol-toggle{gap:14px}}
+.sol-arrow{
+  display:inline-block;width:20px;height:1.5px;
+  background:var(--gold);position:relative;
+  transition:transform .35s var(--ease),width .35s;flex-shrink:0
+}
+.sol-arrow::after{
+  content:'';position:absolute;right:0;top:-3px;
+  width:7px;height:7px;
+  border-right:1.5px solid var(--gold);border-top:1.5px solid var(--gold);
+  transform:rotate(45deg)
+}
+.sol-card.open .sol-arrow{transform:rotate(90deg)}
+.sol-card.open .sol-toggle-label::before{content:'Show '}
+.sol-toggle-label::before{content:'Show '}
+
+/* ─── PROCESS ───────────────────────────────────────────────── */
+#process{background:var(--white)}
+.proc-steps{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;margin-top:52px;
+  border:1px solid var(--border);
+}
+.proc-step{
+  padding:40px 32px;border-right:1px solid var(--border);
+  position:relative;transition:background .35s;cursor:default;overflow:hidden;
+}
+.proc-step:last-child{border-right:none}
+.proc-step::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold3));
+  transform:scaleX(0);transition:transform .45s var(--ease);transform-origin:left
+}
+@media(hover:hover){
+  .proc-step:hover{background:var(--goldpale)}
+  .proc-step:hover::before{transform:scaleX(1)}
+}
+.proc-n{
+  font-family:var(--fd);font-size:3rem;font-weight:400;
+  color:var(--border);line-height:1;margin-bottom:16px;
+  transition:color .35s;
+}
+@media(hover:hover){.proc-step:hover .proc-n{color:rgba(224,198,122,.6)}}
+.proc-step h4{
+  font-family:var(--fd);font-size:1.25rem;font-weight:700;
+  color:var(--ink);margin-bottom:10px;
+}
+.proc-step p{font-size:.82rem;color:var(--slate);line-height:1.8}
+
+/* ─── BENEFITS ──────────────────────────────────────────────── */
+#ben{background:var(--bg)}
+.ben-layout{display:grid;grid-template-columns:300px 1fr;gap:80px;align-items:start;margin-top:52px}
+.ben-sticky{position:sticky;top:88px}
+.ben-tabs{display:flex;flex-direction:column;gap:3px;margin-top:28px}
+.ben-tab{
+  padding:16px 20px;font-size:.75rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--slate2);cursor:pointer;
+  transition:all .3s;border-left:2.5px solid transparent;
+  -webkit-user-select:none;user-select:none;
+}
+@media(hover:hover){.ben-tab:hover{color:var(--ink);background:var(--cream)}}
+.ben-tab:active{color:var(--gold)}
+.ben-tab.on{color:var(--ink);border-left-color:var(--gold);background:var(--goldpale)}
+.ben-panels{}
+.ben-panel{display:none}
+.ben-panel.on{display:block;animation:panIn .4s var(--ease)}
+@keyframes panIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ben-panel h3{
+  font-family:var(--fd);font-size:2.4rem;font-weight:500;
+  color:var(--ink);margin-bottom:20px;line-height:1.15
+}
+.ben-panel h3 em{font-style:italic;color:var(--gold);font-weight:400}
+.ben-panel p{font-size:.9rem;color:var(--slate);line-height:1.9;margin-bottom:14px}
+.ben-pts{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.ben-pts li{
+  display:flex;align-items:flex-start;gap:14px;
+  font-size:.87rem;color:var(--slate);line-height:1.75
+}
+.ben-pts li::before{
+  content:'';flex-shrink:0;width:20px;height:1.5px;
+  background:var(--gold);margin-top:11px
+}
+
+/* ─── VISION ────────────────────────────────────────────────── */
+#vis{
+  background:var(--ink);color:var(--white);
+  text-align:center;padding:128px 48px;
+  position:relative;overflow:hidden;
+}
+.vis-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(184,149,46,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(184,149,46,.05) 1px,transparent 1px);
+  background-size:72px 72px;pointer-events:none;
+}
+.vis-g1{
+  position:absolute;top:-20%;left:-10%;
+  width:min(600px,80vw);height:min(600px,80vw);
+  background:radial-gradient(circle,rgba(184,149,46,.1) 0%,transparent 65%);
+  pointer-events:none;animation:gDrift 10s ease-in-out infinite alternate;
+}
+.vis-g2{
+  position:absolute;bottom:-20%;right:-10%;
+  width:min(600px,80vw);height:min(600px,80vw);
+  background:radial-gradient(circle,rgba(184,149,46,.07) 0%,transparent 65%);
+  pointer-events:none;animation:gDrift 13s ease-in-out infinite alternate-reverse;
+}
+.vis-lbl{
+  font-size:.62rem;font-weight:700;letter-spacing:.32em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:28px;position:relative
+}
+.vis-txt{
+  font-family:var(--fd);
+  font-size:clamp(1.85rem,4.5vw,3.7rem);
+  font-weight:500;line-height:1.38;
+  color:rgba(255,255,255,.92);
+  max-width:860px;margin:0 auto 48px;position:relative
+}
+.vis-txt em{font-style:italic;color:var(--gold2);font-weight:400}
+.vis-sep{
+  width:72px;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:0 auto 44px;position:relative
+}
+.vis-sub{
+  font-size:.7rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(255,255,255,.25);position:relative
+}
+
+/* ─── CLOSING ───────────────────────────────────────────────── */
+#close{background:var(--bg);padding:88px 48px calc(88px + var(--sab))}
+.close-box{
+  max-width:700px;margin:0 auto;text-align:center;
+  border:1px solid var(--border);padding:64px 72px;
+  background:var(--white);position:relative;overflow:hidden;
+}
+.close-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)
+}
+.close-box::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)
+}
+.close-name{
+  font-family:var(--fd);font-size:2.4rem;font-weight:700;
+  color:var(--ink);letter-spacing:.03em;margin-bottom:4px
+}
+.close-role{
+  font-size:.65rem;font-weight:700;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:28px
+}
+.close-div{width:48px;height:1.5px;background:var(--gold);margin:0 auto 28px}
+.close-txt{font-size:.9rem;color:var(--slate);line-height:1.95}
+.close-seal{
+  margin-top:40px;display:inline-flex;
+  flex-direction:column;align-items:center;gap:6px
+}
+.seal-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.seal-ln{width:1px;height:36px;background:linear-gradient(to bottom,var(--gold),transparent)}
+.seal-txt{
+  font-size:.55rem;font-weight:700;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--slate2)
+}
+
+/* ─── FOOTER ────────────────────────────────────────────────── */
+footer{
+  background:var(--ink);
+  padding:36px 48px calc(36px + var(--sab));
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.ft-brand b{
+  display:block;font-family:var(--fd);font-size:.95rem;
+  font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.05em
+}
+.ft-brand small{
+  font-size:.55rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold)
+}
+footer p{font-size:.62rem;font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.22)}
+
+/* ─── MOBILE ────────────────────────────────────────────────── */
+@media(max-width:768px){
+  nav{padding:var(--sat) 20px 0}
+  .nav-links{display:none}
+  .nav-burger{display:flex}
+  section{padding:72px 20px}
+  #hero{padding:0 20px calc(72px + var(--sab))}
+  .hero-foot{flex-direction:column;gap:24px}
+  .hero-meta{text-align:left}
+  .stats-wrap{grid-template-columns:1fr 1fr}
+  .stat{border-bottom:1px solid rgba(255,255,255,.07);padding:40px 24px}
+  .stat:nth-child(2n){border-right:none}
+  .stat:nth-child(3),.stat:nth-child(4){border-bottom:none}
+  .exp-grid{grid-template-columns:1fr;gap:40px}
+  .sol-grid{grid-template-columns:1fr;gap:3px}
+  .proc-steps{grid-template-columns:1fr 1fr;gap:0}
+  .proc-step{border-bottom:1px solid var(--border)}
+  .proc-step:nth-child(2n){border-right:none}
+  .proc-step:nth-child(3),.proc-step:nth-child(4){border-bottom:none}
+  .ben-layout{grid-template-columns:1fr;gap:0}
+  .ben-sticky{position:static;top:auto}
+  .ben-tabs{flex-direction:row;flex-wrap:wrap;gap:0;margin-bottom:32px}
+  .ben-tab{
+    flex:1;min-width:0;text-align:center;
+    padding:12px 8px;font-size:.6rem;
+    border-left:none;border-bottom:2.5px solid transparent
+  }
+  .ben-tab.on{border-left:none;border-bottom-color:var(--gold)}
+  #vis{padding:88px 24px}
+  #close{padding:64px 20px calc(64px + var(--sab))}
+  .close-box{padding:44px 28px}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:28px 20px calc(28px + var(--sab))}
+  .hero-vline{display:none}
+}
+@media(max-width:420px){
+  .hero-title{font-size:clamp(2.6rem,12vw,3.8rem)}
+  .stat-n{font-size:2.4rem}
+  .sol-card{padding:36px 28px}
+  .proc-steps{grid-template-columns:1fr}
+  .proc-step{border-right:none}
+  .proc-step:last-child{border-bottom:none}
+}
+
+/* ─── REDUCED MOTION ────────────────────────────────────────── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR (desktop) -->
+<div class="csr" id="csr"></div>
+<div class="csr-ring" id="csrRing"></div>
+<div id="prog"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#exp" onclick="closeMenu()">Experience</a>
+  <a href="#sol" onclick="closeMenu()">Solutions</a>
+  <a href="#process" onclick="closeMenu()">Process</a>
+  <a href="#ben" onclick="closeMenu()">Benefits</a>
+  <a href="#vis" onclick="closeMenu()">Vision</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-id">
+      <b>Sanyam Kathed</b>
+      <small>AI &amp; ML Engineer</small>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#exp">Experience</a></li>
+      <li><a href="#sol">Solutions</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#ben">Benefits</a></li>
+      <li><a href="#vis">Vision</a></li>
+    </ul>
+    <button class="nav-burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-vline"></div>
+
+  <div class="hero-badge">Confidential Proposal &mdash; Submitted to Tirla Solar</div>
+  <h1 class="hero-title rv">
+    Predictive <em>Intelligence</em><br>for Tirla Solar Operations
+  </h1>
+  <div class="hero-foot">
+    <p class="hero-sub rv d1">
+      An AI-driven framework to transform Tirla Solar's forecasting, maintenance, and customer operations through intelligent automation.
+    </p>
+
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-ln"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-wrap">
+    <div class="stat rv">
+      <div class="stat-n" data-to="95" data-suf="%">0%</div>
+      <div class="stat-l">Forecasting<br>Accuracy Achieved</div>
+    </div>
+    <div class="stat rv d1">
+      <div class="stat-n" data-to="17" data-pre="~" data-suf=" yrs">~0 yrs</div>
+      <div class="stat-l">Historical Data<br>Processed</div>
+    </div>
+    <div class="stat rv d2">
+      <div class="stat-n" data-to="72" data-suf=" hrs">0 hrs</div>
+      <div class="stat-l">Ahead Forecasting<br>Capability</div>
+    </div>
+    <div class="stat rv d3">
+      <div class="stat-n">4 <span style="font-size:1.6rem;opacity:.7">Systems</span></div>
+      <div class="stat-l">Proposed AI Solutions<br>for Tirla Solar</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<section id="exp">
+  <div class="s-label rv">Track Record</div>
+  <h2 class="s-title rv d1">Proven <em>Expertise</em><br>in Renewable Energy</h2>
+  <div class="exp-grid">
+    <div>
+      <p class="rv d1">Previously built predictive forecasting, monitoring, and diagnostic systems for a large-scale wind turbine farm operating <strong>Enercon turbines</strong> using SCADA telemetry, sensor streams, and ~17 years of historical records.</p>
+      <div class="exp-quote rv d2">
+        <p>"Achieved ~95% accuracy in power generation prediction while enabling predictive maintenance, anomaly detection, and centralized operational intelligence."</p>
+      </div>
+      <div class="tags rv d3">
+        <span class="tag">SCADA Telemetry</span>
+        <span class="tag">Time-Series ML</span>
+        <span class="tag">Anomaly Detection</span>
+        <span class="tag">Predictive Maintenance</span>
+        <span class="tag">Deep Learning</span>
+        <span class="tag">Sensor Fusion</span>
+        <span class="tag">Power Analytics</span>
+      </div>
+    </div>
+    <div class="ach-card rv d2">
+      <div class="ach-big" id="c95">0%</div>
+      <h3>Generation Forecasting Accuracy</h3>
+      <p>From 5-minute to 72-hour windows, validated across seasonal and atmospheric variation over multiple years of live deployment.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOLUTIONS -->
+<section id="sol">
+  <div class="s-label rv">Proposed Framework</div>
+  <h2 class="s-title rv d1">Four Systems.<br><em>One Unified</em> Intelligence.</h2>
+
+  <div class="sol-grid">
+    <div class="sol-card rv" onclick="toggleSol(this)">
+      <div class="sol-num">01</div>
+      <h3>AI-Based Solar Forecasting</h3>
+      <p>Predict generation from 5-min to 72-hr ahead weather, irradiance &amp; site data combined.</p>
+      <div class="sol-body"><div class="sol-body-inner">
+        <p>Integrates satellite irradiance, weather feeds, micro-climate modeling, and historical site patterns. Adapts dynamically to cloud coverage, seasonal cycles, and panel degradation enabling accurate dispatch planning and customer commitments.</p>
+      </div></div>
+      <div class="sol-toggle"><span class="sol-toggle-label">details</span><span class="sol-arrow"></span></div>
+    </div>
+
+    <div class="sol-card rv d1" onclick="toggleSol(this)">
+      <div class="sol-num">02</div>
+      <h3>Predictive Maintenance</h3>
+      <p>Detect inverter faults, panel degradation &amp; thermal anomalies before failures occur.</p>
+      <div class="sol-body"><div class="sol-body-inner">
+        <p>ML models trained on failure signatures identify degradation weeks in advance reducing unplanned downtime, extending equipment lifecycle, and optimizing maintenance crew dispatch across the full portfolio.</p>
+      </div></div>
+      <div class="sol-toggle"><span class="sol-toggle-label">details</span><span class="sol-arrow"></span></div>
+    </div>
+
+    <div class="sol-card rv d2" onclick="toggleSol(this)">
+      <div class="sol-num">03</div>
+      <h3>Smart Monitoring Dashboard</h3>
+      <p>Centralized command center live health, forecasts &amp; portfolio analytics in one view.</p>
+      <div class="sol-body"><div class="sol-body-inner">
+        <p>Every installation in a single intelligent interface. Real-time performance tiles, maintenance queues, savings analysis, and system health scoring accessible across desktop and mobile with configurable alerting.</p>
+      </div></div>
+      <div class="sol-toggle"><span class="sol-toggle-label">details</span><span class="sol-arrow"></span></div>
+    </div>
+
+    <div class="sol-card rv d3" onclick="toggleSol(this)">
+      <div class="sol-num">04</div>
+      <h3>AI Chatbots &amp; Support</h3>
+      <p>Intelligent assistants for customer queries, savings estimates &amp; lead qualification.</p>
+      <div class="sol-body"><div class="sol-body-inner">
+        <p>Handles the full spectrum of inbound interactions from billing queries to fault escalation while field engineers receive real-time diagnostic guidance and sales teams receive only high-intent, pre-qualified leads.</p>
+      </div></div>
+      <div class="sol-toggle"><span class="sol-toggle-label">details</span><span class="sol-arrow"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="s-label rv">How We Work</div>
+  <h2 class="s-title rv d1">A Clear Path<br>to <em>Deployment</em></h2>
+  <div class="proc-steps rv d2">
+    <div class="proc-step">
+      <div class="proc-n">01</div>
+      <h4>Discovery</h4>
+      <p>Audit existing data, systems &amp; operations. Align on scope and success metrics.</p>
+    </div>
+    <div class="proc-step">
+      <div class="proc-n">02</div>
+      <h4>Build</h4>
+      <p>Develop, train and validate AI models against your actual site and operational data.</p>
+    </div>
+    <div class="proc-step">
+      <div class="proc-n">03</div>
+      <h4>Integrate</h4>
+      <p>Deploy systems into your existing workflow with live monitoring and dashboards.</p>
+    </div>
+    <div class="proc-step">
+      <div class="proc-n">04</div>
+      <h4>Optimize</h4>
+      <p>Ongoing model refinement as data accumulates. Expand capabilities over time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="ben">
+  <div class="s-label rv">Value Delivered</div>
+  <h2 class="s-title rv d1">What This <em>Means</em> for You</h2>
+  <div class="ben-layout">
+    <div class="ben-sticky rv d1">
+      <p style="font-size:.85rem;color:var(--slate);line-height:1.85;margin-top:28px">Select a benefit area to explore how AI transforms each dimension of Tirla Solar's operations.</p>
+      <div class="ben-tabs">
+        <div class="ben-tab on" onclick="switchBen(this,'ops')">Efficiency</div>
+        <div class="ben-tab" onclick="switchBen(this,'cx')">Customer</div>
+        <div class="ben-tab" onclick="switchBen(this,'scale')">Scale</div>
+      </div>
+    </div>
+    <div class="ben-panels rv d2">
+      <div class="ben-panel on" id="bp-ops">
+        <h3>Operational <em>Efficiency</em></h3>
+        <p>The same AI system monitors 50 or 500 installations with equal precision while automatic fault prioritization, routing optimization, and anomaly alerts ensure every hour is directed at the highest-value work.</p>
+        <ul class="ben-pts">
+          <li>Early fault detection reduces unplanned maintenance events</li>
+          <li>Automated monitoring replaces manual inspection cycles</li>
+          <li>Real-time decisions replace weekly operational reviews</li>
+          <li>Optimized crew scheduling across the entire portfolio</li>
+        </ul>
+      </div>
+      <div class="ben-panel" id="bp-cx">
+        <h3>Customer <em>Experience</em></h3>
+        <p>Accurate forecasting, proactive alerts, and intelligent support position Tirla Solar as a premium technology partner driving retention and referrals that commodity installers cannot match.</p>
+        <ul class="ben-pts">
+          <li>24/7 intelligent support with instant, accurate responses</li>
+          <li>Proactive outreach when systems underperform forecast</li>
+          <li>Transparent production and savings reporting per site</li>
+          <li>Faster resolution through intelligent escalation routing</li>
+        </ul>
+      </div>
+      <div class="ben-panel" id="bp-scale">
+        <h3>Scalable <em>Infrastructure</em></h3>
+        <p>Each new installation feeds data back into the models compounding accuracy over time. The architecture accommodates smart storage, EV infrastructure, and advanced grid services without rebuilding.</p>
+        <ul class="ben-pts">
+          <li>Designed for residential, commercial, and utility-scale</li>
+          <li>Integration-ready for storage, EV &amp; grid services</li>
+          <li>Models improve continuously as data accumulates</li>
+          <li>Foundation for new analytics and revenue streams</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section id="vis">
+  <div class="vis-grid"></div><div class="vis-g1"></div><div class="vis-g2"></div>
+  <p class="vis-lbl rv">The North Star</p>
+  <p class="vis-txt rv d1">By integrating <em>predictive intelligence</em>, automation, and AI-driven interaction Tirla Solar can position itself as a next-generation energy company combining strong execution with advanced technology infrastructure.</p>
+  <div class="vis-sep rv d2"></div>
+  <p class="vis-sub rv d3">From Installation Company to Intelligent Energy Platform</p>
+</section>
+
+<!-- CLOSING -->
+<section id="close">
+  <div class="close-box rv">
+    <div class="close-name">Sanyam Kathed</div>
+    <div class="close-role">AI &amp; Machine Learning Engineer</div>
+    <div class="close-div"></div>
+    <p class="close-txt">This proposal outlines what is technically possible and commercially valuable for Tirla Solar's next phase of growth. I look forward to a focused discovery session to define scope and establish a delivery roadmap together.</p>
+    <div class="close-seal">
+      <div class="seal-dot"></div>
+      <div class="seal-ln"></div>
+      <div class="seal-txt">Confidential &amp; Proprietary</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-brand">
+    <b>Sanyam Kathed</b>
+    <small>AI &amp; Machine Learning Engineer</small>
+  </div>
+  <p>sanyamkathedd@gmail.com | +91-8770505409 </p>
+  <p>All Rights Reserved</p>
+</footer>
+
+<script>
+/* ── DESKTOP CURSOR ───────────────────────────────────────── */
+if(window.matchMedia('(pointer:fine)').matches){
+  const cs=document.getElementById('csr'),cr=document.getElementById('csrRing');
+  let mx=-200,my=-200,rx=-200,ry=-200;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+  (function loop(){
+    cs.style.cssText=`left:${mx}px;top:${my}px`;
+    rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+    cr.style.cssText=`left:${rx}px;top:${ry}px`;
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a,button,.sol-card,.ben-tab,.tag,.proc-step').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+  });
+}
+
+/* ── PROGRESS + NAV SCROLL ────────────────────────────────── */
+const prog=document.getElementById('prog'),nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.body.scrollHeight-window.innerHeight);
+  prog.style.width=(p*100)+'%';
+  nav.classList.toggle('scrolled',window.scrollY>20);
+},{passive:true});
+
+/* ── MOBILE MENU ──────────────────────────────────────────── */
+const burger=document.getElementById('burger'),mob=document.getElementById('mobileMenu');
+burger.addEventListener('click',()=>{
+  const isOpen=nav.classList.toggle('open');
+  mob.classList.toggle('open',isOpen);
+  burger.setAttribute('aria-expanded',isOpen);
+});
+function closeMenu(){
+  nav.classList.remove('open');mob.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}
+// close on outside tap
+document.addEventListener('click',e=>{
+  if(mob.classList.contains('open')&&!nav.contains(e.target)&&!mob.contains(e.target))closeMenu();
+});
+
+/* ── SCROLL REVEAL ────────────────────────────────────────── */
+const ro=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});
+},{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+
+/* ── STAT COUNTERS ────────────────────────────────────────── */
+function countUp(el,to,pre,suf){
+  let n=0,step=to/80;
+  const iv=setInterval(()=>{
+    n=Math.min(n+step,to);
+    el.textContent=(pre||'')+Math.round(n)+(suf||'');
+    if(n>=to)clearInterval(iv);
+  },16);
+}
+const co=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target;
+    countUp(el,+el.dataset.to,el.dataset.pre,el.dataset.suf);
+    co.unobserve(el);
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-to]').forEach(el=>co.observe(el));
+
+/* ── ACHIEVEMENT CARD COUNTER ─────────────────────────────── */
+const c95=document.getElementById('c95');
+const c95o=new IntersectionObserver(es=>{
+  if(!es[0].isIntersecting)return;
+  let n=0;const iv=setInterval(()=>{n=Math.min(n+1,95);c95.textContent=n+'%';if(n>=95)clearInterval(iv);},18);
+  c95o.unobserve(c95);
+},{threshold:.5});
+c95o.observe(c95);
+
+/* ── SOLUTION CARDS ───────────────────────────────────────── */
+function toggleSol(card){
+  const wasOpen=card.classList.contains('open');
+  document.querySelectorAll('.sol-card').forEach(c=>c.classList.remove('open'));
+  if(!wasOpen)card.classList.add('open');
+}
+
+/* ── BENEFIT TABS ─────────────────────────────────────────── */
+function switchBen(tab,id){
+  document.querySelectorAll('.ben-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.ben-panel').forEach(p=>p.classList.remove('on'));
+  tab.classList.add('on');
+  document.getElementById('bp-'+id).classList.add('on');
+}
+
+/* ── iOS SAFARI: prevent scroll when menu open ────────────── */
+mob.addEventListener('touchmove',e=>{if(mob.classList.contains('open'))e.preventDefault();},{passive:false});
+</script>
+</body>
+</html>
